@@ -1900,13 +1900,17 @@
     color:var(--muted);
     animation:fadeIn 1s .4s ease both;
   }
+  .site-foot .foot-main{
+    display:inline-flex;
+    align-items:center;
+    gap:14px;
+  }
   .site-foot i{
     width:4px; height:4px;
     border-radius:50%;
     background:var(--a);
     box-shadow:0 0 10px var(--a-glow);
   }
-
   /* ------------------------------------------------------------- responsive */
   @media (max-width:1180px){
     .hero{ grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); }
@@ -1956,6 +1960,14 @@
     .caption::before{ top:11px; bottom:11px; }
     .caption .num{ font-size:.64rem; padding:2px 8px; margin-right:9px; }
     .hint{ margin:5vh auto; }
+		.site-foot{
+      flex-direction:column;
+      gap:10px;
+      text-align:center;
+    }
+    .site-foot .foot-sep{
+      display:none;
+    }
   }
   @media (max-width:420px){
     #themeBtn{ padding:6px 10px 6px 9px; gap:7px; }
@@ -2137,7 +2149,7 @@
 <main id="view"></main>
 
 <footer class="site-foot">
-  <span>TAIPOWER SUMMER CAMP</span><i></i><span>2026</span><i></i><a href="mailto:wsx4322@yahoo.com.tw" style="text-decoration:none;color:inherit;text-transform:none;">wsx4322@yahoo.com.tw</a>
+  <span class="foot-main">TAIPOWER SUMMER CAMP<i></i>2026</span><i class="foot-sep"></i><a href="mailto:wsx4322@yahoo.com.tw" style="text-decoration:none;color:inherit;text-transform:none;">wsx4322@yahoo.com.tw</a>
 </footer>
 
 <div id="lightbox" hidden>
