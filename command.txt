@@ -13,8 +13,8 @@ ffmpeg -ss 0 -i input.mp4 -t 300 -c copy part_001.mp4
 
 
 
-$inputFile  = "817186047.857224.mp4"
-$outputFile = "output8.mp4"
+$inputFile  = "舒服一班mp4_016.mp4"
+$outputFile = "output1.mp4"
 $targetMB   = 23
 $audioKbps  = 128
 $maxHeight  = 720
