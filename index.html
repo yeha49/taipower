@@ -307,7 +307,7 @@
     100% { transform:translate3d(0,0,0); }
   }
 
-    /* ------------------------------------------------------------- birds */
+  /* ------------------------------------------------------------- birds */
   .p-bird{
     left:var(--x); top:var(--y);
     width:var(--ws);
@@ -689,7 +689,6 @@
     transition:color var(--theme-fade) ease, background var(--theme-fade) ease;
   }
 
-  /* 首頁「歡迎光臨」與其左側閃電 icon 套用與「台電夏令營」相同的光影流動 */
   .crumbs .crumb-root.is-current > span:last-child{
     position:relative;
     display:inline-flex;
@@ -731,7 +730,6 @@
     filter:drop-shadow(0 0 6px var(--a-glow)) drop-shadow(0 0 12px rgba(255,255,255,.45));
   }
 
-  /* 內頁目前目錄文字呼吸閃爍 */
   .crumbs .current{
     animation:crumbBlink 1.2s ease-in-out infinite;
   }
@@ -1041,15 +1039,30 @@
     animation:breathe 7s ease-in-out infinite;
   }
   .orb-core svg{ width:42%; height:42%; filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+
+  /* 行星軌道容器：各自對應 r1 / r2 / r3 圓環 */
+  .orb-orbit{
+    position:absolute;
+    border-radius:50%;
+    pointer-events:none;
+    --orbit-dur:24s;
+  }
+  .orb-orbit.o1{ inset:0;   --orbit-dur:26s; animation:spin var(--orbit-dur) linear infinite; }
+  .orb-orbit.o2{ inset:13%; --orbit-dur:18s; animation:spin var(--orbit-dur) linear infinite reverse; }
+  .orb-orbit.o3{ inset:27%; --orbit-dur:13s; animation:spin var(--orbit-dur) linear infinite; }
+
   .orb-chip{
     position:absolute;
+    top:0; left:50%;
+    margin-left:0;
+    transform:translate(-50%, -50%) rotate(0deg);
     padding:7px 12px;
     border-radius:var(--radius-pill);
     font-size:.54rem;
     font-weight:700;
     letter-spacing:.24em;
     color:var(--fg);
-    background:color-mix(in srgb, var(--bg-1) 60%, transparent);
+    background:color-mix(in srgb, var(--bg-1) 68%, transparent);
     border:1px solid color-mix(in srgb, var(--line-hi) 80%, transparent);
     -webkit-backdrop-filter:blur(10px);
     backdrop-filter:blur(10px);
@@ -1066,9 +1079,16 @@
     vertical-align:1px;
     box-shadow:0 0 8px var(--a-glow);
   }
-  .orb .c1{ top:3%; right:4%; animation:float 8s ease-in-out infinite; }
-  .orb .c2{ bottom:11%; left:-4%; animation:float 9.6s ease-in-out .8s infinite; }
-  .orb .c3{ top:45%; right:-2%; animation:float 11s ease-in-out .4s infinite; }
+
+  /* 反向旋轉，抵銷軌道旋轉，保持文字水平正立 */
+  .orb-orbit.o1 .orb-chip{ animation:counterSpin var(--orbit-dur) linear infinite; }
+  .orb-orbit.o2 .orb-chip{ animation:counterSpin var(--orbit-dur) linear infinite reverse; }
+  .orb-orbit.o3 .orb-chip{ animation:counterSpin var(--orbit-dur) linear infinite; }
+
+  @keyframes counterSpin{
+    from{ transform:translate(-50%, -50%) rotate(0deg); }
+    to  { transform:translate(-50%, -50%) rotate(-360deg); }
+  }
 
   /* ----------------------------------------------------------------- blocks */
   .block + .block{ margin-top:clamp(26px,4vw,42px); }
@@ -1868,10 +1888,6 @@
     0%,100%{ transform:scale(1); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 20px 55px -14px var(--a-glow), 0 0 70px -14px var(--a-glow); }
     50%    { transform:scale(1.035); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 26px 70px -14px var(--a-glow), 0 0 95px -12px var(--a-glow); }
   }
-  @keyframes float{
-    0%,100%{ transform:translateY(0); }
-    50%    { transform:translateY(-9px); }
-  }
   @keyframes drift1{
     from{ transform:translate3d(0,0,0) scale(1); }
     to  { transform:translate3d(6vw,4vh,0) scale(1.12); }
@@ -1960,7 +1976,7 @@
     .caption::before{ top:11px; bottom:11px; }
     .caption .num{ font-size:.64rem; padding:2px 8px; margin-right:9px; }
     .hint{ margin:5vh auto; }
-		.site-foot{
+    .site-foot{
       flex-direction:column;
       gap:10px;
       text-align:center;
@@ -2037,29 +2053,21 @@
               <stop offset="100%" stop-color="#2c3542"/>
             </linearGradient>
           </defs>
-          <!-- 引擎噴射光 -->
           <path class="engine-blue" d="M26 52 C14 55, 14 101, 26 104 C21 88, 21 68, 26 52 Z"/>
           <rect class="engine-blue" x="23" y="56" width="5" height="44" rx="2.5"/>
-          <!-- 主圓盤船身 -->
           <path d="M98 16 C54 16, 26 43, 26 78 C26 113, 54 140, 98 140 C118 140, 134 133, 145 123 L132 103 L198 94 L198 83 L138 82 L138 74 L198 73 L198 62 L132 53 L145 33 C134 23, 118 16, 98 16 Z" fill="url(#falconHull)" stroke="#394352" stroke-width="2"/>
-          <!-- 前方夾鉗凹槽與細節 -->
           <polygon points="138,74 198,73 198,83 138,82" fill="#18202c"/>
           <line x1="142" y1="64" x2="194" y2="66" stroke="#475364" stroke-width="1.5"/>
           <line x1="142" y1="92" x2="194" y2="90" stroke="#475364" stroke-width="1.5"/>
-          <!-- 左右舷 docking ring -->
           <rect x="86" y="10" width="22" height="9" rx="2" fill="url(#falconShade)" stroke="#262e3a" stroke-width="1.5"/>
           <rect x="86" y="137" width="22" height="9" rx="2" fill="url(#falconShade)" stroke="#262e3a" stroke-width="1.5"/>
-          <!-- 裝甲板線條 -->
           <path d="M44 50 L82 64 M44 106 L82 92 M58 31 L86 58 M58 125 L86 98 M116 24 L106 58 M116 132 L106 98" stroke="#465263" stroke-width="1.4" opacity=".8"/>
           <circle cx="64" cy="78" r="14" fill="url(#falconShade)" stroke="#384352" stroke-width="1.5"/>
-          <!-- 中央砲塔 -->
           <circle cx="96" cy="78" r="19" fill="#cfd9e5" stroke="#394352" stroke-width="2"/>
           <circle cx="96" cy="78" r="10" fill="#526073" stroke="#2c3542" stroke-width="1.5"/>
           <line x1="88" y1="74" x2="112" y2="74" stroke="#dce5f0" stroke-width="2"/>
           <line x1="88" y1="82" x2="112" y2="82" stroke="#dce5f0" stroke-width="2"/>
-          <!-- 雷達碟 -->
           <ellipse cx="114" cy="44" rx="9" ry="6" transform="rotate(-22 114 44)" fill="#e7eff8" stroke="#495668" stroke-width="1.5"/>
-          <!-- 右側駕駛艙走廊與座艙 -->
           <path d="M112 118 L146 133 L156 124 L124 106 Z" fill="url(#falconHull)" stroke="#394352" stroke-width="1.8"/>
           <ellipse cx="154" cy="130" rx="11" ry="6.5" transform="rotate(24 154 130)" fill="#8d9eb2" stroke="#2b3442" stroke-width="1.8"/>
           <path d="M150 126 L162 131 M148 131 L160 135" stroke="#18212d" stroke-width="1.8" stroke-linecap="round"/>
@@ -2075,28 +2083,21 @@
               <stop offset="100%" stop-color="#f2f6fb"/>
             </linearGradient>
           </defs>
-          <!-- 引擎噴射光 -->
           <circle class="engine-red" cx="22" cy="36" r="4"/>
           <circle class="engine-red" cx="22" cy="74" r="4"/>
-          <!-- 上下 S-foil 機翼與雷射砲 -->
           <polygon points="34,44 64,44 48,10 28,10" fill="#cfd8e4" stroke="#3b4554" stroke-width="1.5"/>
           <polygon points="34,66 64,66 48,100 28,100" fill="#cfd8e4" stroke="#3b4554" stroke-width="1.5"/>
-          <!-- 翼尖雷射砲 -->
           <line x1="22" y1="10" x2="88" y2="10" stroke="#aeb9c7" stroke-width="2.6" stroke-linecap="round"/>
           <line x1="76" y1="10" x2="92" y2="10" stroke="#ff5e4d" stroke-width="2" stroke-linecap="round"/>
           <line x1="22" y1="100" x2="88" y2="100" stroke="#aeb9c7" stroke-width="2.6" stroke-linecap="round"/>
           <line x1="76" y1="100" x2="92" y2="100" stroke="#ff5e4d" stroke-width="2" stroke-linecap="round"/>
-          <!-- 紅色塗裝條紋 -->
           <polygon points="36,16 50,16 53,24 38,24" fill="#d94e43"/>
           <polygon points="36,94 50,94 53,86 38,86" fill="#d94e43"/>
-          <!-- 引擎艙 -->
           <rect x="24" y="31" width="24" height="10" rx="2" fill="#637082" stroke="#2c3542" stroke-width="1.4"/>
           <rect x="24" y="69" width="24" height="10" rx="2" fill="#637082" stroke="#2c3542" stroke-width="1.4"/>
-          <!-- 機身與機鼻 -->
           <polygon points="26,46 84,45 148,53 148,57 84,65 26,64" fill="url(#xwHull1)" stroke="#384252" stroke-width="1.6"/>
           <line x1="92" y1="51" x2="132" y2="53" stroke="#d94e43" stroke-width="2.2"/>
           <line x1="92" y1="59" x2="132" y2="57" stroke="#d94e43" stroke-width="2.2"/>
-          <!-- R2 機器人與駕駛艙 -->
           <circle cx="58" cy="55" r="4" fill="#3a6ea5" stroke="#dce4ee" stroke-width="1.2"/>
           <polygon points="66,49 92,50 96,55 92,60 66,61" fill="#1b2430" stroke="#5c6a7d" stroke-width="1.2"/>
         </svg>
@@ -2876,9 +2877,6 @@
     return base ? base + '/' + name : name;
   }
 
-  /* -----------------------------------------------------------
-     絕對網址 / Google Docs / Google Drive 支援
-     ----------------------------------------------------------- */
   function isAbsoluteUrl(s) {
     if (!s) return false;
     return /^[a-z][a-z0-9+.-]*:\/\//i.test(s) || /^\/\//.test(s);
@@ -4002,7 +4000,7 @@
   });
 
   /* =========================================================
-     9. 麵包屑與首頁圖示（一體化整合在麵包屑內）
+     9. 麵包屑與首頁圖示
      ========================================================= */
   function alignCrumbsRight() {
     if (!crumbsEl) return;
@@ -4389,9 +4387,9 @@
           '<path d="M13.4 2 4.6 13.6h5.6L9.4 22l9.2-11.9h-5.8L13.4 2Z"/>' +
         '</svg>' +
       '</div>' +
-      '<span class="orb-chip c1">PHOTO</span>' +
-      '<span class="orb-chip c2">VIDEO</span>' +
-      '<span class="orb-chip c3">DOCUMENT</span>';
+      '<div class="orb-orbit o1"><span class="orb-chip">PHOTO</span></div>' +
+      '<div class="orb-orbit o2"><span class="orb-chip">VIDEO</span></div>' +
+      '<div class="orb-orbit o3"><span class="orb-chip">DOCUMENT</span></div>';
     return orb;
   }
 
