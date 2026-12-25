@@ -327,27 +327,28 @@
   .p-bird .wing-l,
   .p-bird .wing-r{
     transform-box:fill-box;
-    transform-origin:50% 88%;
   }
   .p-bird .wing-l{
+    transform-origin:100% 78%;
     animation:wingUpL var(--flap) ease-in-out infinite alternate;
   }
   .p-bird .wing-r{
+    transform-origin:0% 78%;
     animation:wingUpR var(--flap) ease-in-out infinite alternate;
   }
   @keyframes wingUpL{
-    from{ transform:rotate(-8deg)  scaleY(1); }
-    to  { transform:rotate(-62deg) scaleY(.82); }
+    from{ transform:rotate(-26deg); }
+    to  { transform:rotate(20deg); }
   }
   @keyframes wingUpR{
-    from{ transform:rotate(8deg)   scaleY(1); }
-    to  { transform:rotate(62deg)  scaleY(.82); }
+    from{ transform:rotate(26deg); }
+    to  { transform:rotate(-20deg); }
   }
-  @keyframes flyAcross{
-    0%   { transform:translate3d(0,0,0) scale(var(--sc,1)); opacity:0; }
-    8%   { opacity:var(--o); }
-    92%  { opacity:var(--o); }
-    100% { transform:translate3d(var(--travel),var(--dy),0) scale(var(--sc,1)); opacity:0; }
+	@keyframes flyAcross{
+    0%   { transform:translate3d(0,0,0) scale(var(--sc, 1)); opacity:0; }
+    8%   { opacity:var(--o, .8); }
+    90%  { opacity:var(--o, .8); }
+    100% { transform:translate3d(var(--travel, 145vw), var(--dy, -6vh), 0) scale(var(--sc, 1)); opacity:0; }
   }
 
   .p-star{
@@ -1040,7 +1041,6 @@
   }
   .orb-core svg{ width:42%; height:42%; filter:drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 
-  /* 行星軌道容器：各自對應 r1 / r2 / r3 圓環 */
   .orb-orbit{
     position:absolute;
     border-radius:50%;
@@ -1080,7 +1080,6 @@
     box-shadow:0 0 8px var(--a-glow);
   }
 
-  /* 反向旋轉，抵銷軌道旋轉，保持文字水平正立 */
   .orb-orbit.o1 .orb-chip{ animation:counterSpin var(--orbit-dur) linear infinite; }
   .orb-orbit.o2 .orb-chip{ animation:counterSpin var(--orbit-dur) linear infinite reverse; }
   .orb-orbit.o3 .orb-chip{ animation:counterSpin var(--orbit-dur) linear infinite; }
@@ -1526,8 +1525,9 @@
     animation:breathe 3.4s ease-in-out infinite;
   }
 
-  /* ------------------------------------------------------------ pdf / text */
-  .slide .pdf-frame{
+  /* ---------------------------------------------------- pdf / youtube / text */
+  .slide .pdf-frame,
+  .slide .youtube-frame{
     position:relative;
     width:100%; height:100%;
     align-self:stretch;
@@ -1535,15 +1535,18 @@
     background:var(--bg-1);
     touch-action:auto;
   }
-  .slide .pdf-frame iframe{
+  .slide .youtube-frame{ background:#000; }
+  .slide .pdf-frame iframe,
+  .slide .youtube-frame iframe{
     width:100%; height:100%;
     border:0;
-    background:#fff;
     display:block;
     pointer-events:auto;
     touch-action:auto;
   }
-  .slide .pdf-open-link{
+  .slide .pdf-frame iframe{ background:#fff; }
+  .slide .pdf-open-link,
+  .slide .youtube-open-link{
     position:absolute;
     left:14px; bottom:12px;
     padding:5px 12px;
@@ -1562,12 +1565,20 @@
     z-index:3;
     transition:background .2s ease, color .2s ease, box-shadow .2s ease;
   }
-  .slide .pdf-open-link:hover{
+  .slide .youtube-open-link{
+    left:auto; right:14px;
+    background:rgba(4,8,14,.78);
+  }
+  .slide .pdf-open-link:hover,
+  .slide .youtube-open-link:hover{
     background:var(--a);
     color:var(--on-a);
     box-shadow:0 0 24px -8px var(--a-glow);
   }
-  html.is-mobile .slide .pdf-open-link{ font-size:.66rem; padding:4px 10px; bottom:9px; left:10px; }
+  html.is-mobile .slide .pdf-open-link,
+  html.is-mobile .slide .youtube-open-link{ font-size:.66rem; padding:4px 10px; bottom:9px; }
+  html.is-mobile .slide .pdf-open-link{ left:10px; }
+  html.is-mobile .slide .youtube-open-link{ right:10px; }
 
   .slide pre.text-content{
     box-sizing:border-box;
@@ -1788,20 +1799,24 @@
   }
   html.is-mobile #lightbox p{ font-size:.84rem; padding:10px 14px; max-height:18vh; }
 
-  #lbBody .lb-pdf{
+  #lbBody .lb-pdf,
+  #lbBody .lb-youtube{
     position:absolute; inset:0;
     overflow:hidden;
     border-radius:var(--radius-md);
     border:1px solid var(--line-hi);
     background:var(--bg-1);
   }
-  #lbBody .lb-pdf iframe{
+  #lbBody .lb-youtube{ background:#000; }
+  #lbBody .lb-pdf iframe,
+  #lbBody .lb-youtube iframe{
     width:100%; height:100%;
     border:0;
-    background:#fff;
     display:block;
   }
-  #lbBody .lb-pdf-open{
+  #lbBody .lb-pdf iframe{ background:#fff; }
+  #lbBody .lb-pdf-open,
+  #lbBody .lb-youtube-open{
     position:absolute;
     right:12px; bottom:12px;
     z-index:2;
@@ -1820,12 +1835,14 @@
     box-shadow:0 10px 24px -14px #000;
     transition:background .2s ease, color .2s ease, box-shadow .2s ease;
   }
-  #lbBody .lb-pdf-open:hover{
+  #lbBody .lb-pdf-open:hover,
+  #lbBody .lb-youtube-open:hover{
     background:var(--a);
     color:var(--on-a);
     box-shadow:0 0 24px -8px var(--a-glow);
   }
-  html.is-mobile #lbBody .lb-pdf-open{ font-size:.68rem; padding:5px 10px; bottom:10px; right:10px; }
+  html.is-mobile #lbBody .lb-pdf-open,
+  html.is-mobile #lbBody .lb-youtube-open{ font-size:.68rem; padding:5px 10px; bottom:10px; right:10px; }
 
   #lbBody pre.lb-text{
     position:absolute; inset:0;
@@ -2287,9 +2304,9 @@
 
       e.innerHTML =
         '<svg viewBox="0 0 64 40" xmlns="http://www.w3.org/2000/svg">' +
-          '<path class="wing-l" fill="' + color + '" d="M32 24 C24 22 12 18 2 26 C10 24 20 27 31 30 Z"/>' +
-          '<path class="wing-r" fill="' + color + '" d="M32 24 C40 22 52 18 62 26 C54 24 44 27 33 30 Z"/>' +
-          '<path fill="' + color + '" d="M31 20 C28 24 28 31 32 35 C36 31 36 24 33 20 Z"/>' +
+          '<path class="wing-l" fill="' + color + '" d="M33 27 C24 17 12 14 2 21 C11 21 20 25 32 30 Z"/>' +
+          '<path class="wing-r" fill="' + color + '" d="M31 27 C40 17 52 14 62 21 C53 21 44 25 32 30 Z"/>' +
+          '<ellipse cx="32" cy="27" rx="4.2" ry="5.5" fill="' + color + '"/>' +
         '</svg>';
 
       return e;
@@ -2889,6 +2906,53 @@
     return s || String(url || '');
   }
 
+  function parseYouTubeUrl(url) {
+    let u;
+    try { u = new URL(String(url || '').trim(), location.href); }
+    catch (_) { return null; }
+
+    const host = u.hostname.replace(/^www\./i, '').replace(/^m\./i, '').toLowerCase();
+    let id = '';
+
+    if (host === 'youtu.be') {
+      id = u.pathname.replace(/^\/+/, '').split('/')[0] || '';
+    } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') {
+        id = u.searchParams.get('v') || '';
+      } else {
+        const m = u.pathname.match(/^\/(embed|shorts|live|v)\/([^/?#]+)/i);
+        if (m) id = m[2];
+      }
+    }
+
+    id = id.replace(/[^A-Za-z0-9_-]/g, '');
+    if (id.length < 6) return null;
+
+    const startRaw = u.searchParams.get('t') || u.searchParams.get('start') || '';
+    let startSec = 0;
+    if (/^\d+$/.test(startRaw)) {
+      startSec = parseInt(startRaw, 10);
+    } else if (startRaw) {
+      const tm = startRaw.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+      if (tm) {
+        startSec = (parseInt(tm[1] || 0, 10) * 3600) +
+                   (parseInt(tm[2] || 0, 10) * 60) +
+                   parseInt(tm[3] || 0, 10);
+      }
+    }
+
+    const embed = new URL('https://www.youtube-nocookie.com/embed/' + id);
+    embed.searchParams.set('rel', '0');
+    embed.searchParams.set('playsinline', '1');
+    if (startSec > 0) embed.searchParams.set('start', String(startSec));
+
+    return {
+      id,
+      embedUrl: embed.toString(),
+      watchUrl: 'https://www.youtube.com/watch?v=' + id
+    };
+  }
+
   function googlePreviewUrl(url) {
     let m;
     m = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/i);
@@ -2904,9 +2968,17 @@
   }
 
   function makeExternalItem(url) {
-    const label   = shortUrlLabel(url);
-    const preview = googlePreviewUrl(url);
+    const label = shortUrlLabel(url);
 
+    const yt = parseYouTubeUrl(url);
+    if (yt) {
+      return {
+        num: url, type: 'youtube', src: yt.embedUrl, filename: label,
+        _external: true, _original: url, _watchUrl: yt.watchUrl, el: null
+      };
+    }
+
+    const preview = googlePreviewUrl(url);
     if (preview) {
       return {
         num: url, type: 'pdf', src: preview, filename: label,
@@ -3485,7 +3557,7 @@
   }
 
   /* =========================================================
-     7-2. PDF / 外部文件掛載（iframe）
+     7-2. PDF / YouTube / 外部文件掛載
      ========================================================= */
   function mountPdfInto(container, item, opts) {
     if (!container || !item) return;
@@ -3517,6 +3589,43 @@
   function clearPdfSlot(container) {
     if (!container) return;
     container.querySelectorAll('.pdf-frame, .lb-pdf').forEach(n => n.remove());
+  }
+
+  function mountYouTubeInto(container, item, opts) {
+    if (!container || !item) return;
+    opts = opts || {};
+
+    const wrap = document.createElement('div');
+    wrap.className = opts.wrapClass || 'youtube-frame';
+
+    const iframe = document.createElement('iframe');
+    const sep = item.src.indexOf('?') === -1 ? '?' : '&';
+    iframe.src = opts.autoplay ? (item.src + sep + 'autoplay=1') : item.src;
+    iframe.title = item.filename || item.num || 'YouTube';
+    iframe.setAttribute('loading', opts.eager ? 'eager' : 'lazy');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.setAttribute(
+      'allow',
+      'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen'
+    );
+    iframe.setAttribute('allowfullscreen', '');
+    wrap.appendChild(iframe);
+
+    const openLink = document.createElement('a');
+    openLink.href = item._watchUrl || item._original || item.src;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener';
+    openLink.className = opts.linkClass || 'youtube-open-link';
+    openLink.textContent = opts.linkText || '↗ 在 YouTube 開啟';
+    wrap.appendChild(openLink);
+
+    container.appendChild(wrap);
+    return wrap;
+  }
+
+  function clearYouTubeSlot(container) {
+    if (!container) return;
+    container.querySelectorAll('.youtube-frame, .lb-youtube').forEach(n => n.remove());
   }
 
   /* =========================================================
@@ -3640,6 +3749,15 @@
           renderTextInto(pre, item);
         });
       }
+    } else if (item.type === 'youtube') {
+      mountYouTubeInto(lbBody, item, {
+        wrapClass: 'lb-youtube',
+        linkClass: 'lb-youtube-open',
+        linkText: '↗ 在 YouTube 開啟',
+        autoplay: true,
+        eager: true
+      });
+      lbTools.hidden = true;
     } else if (item.type === 'video') {
       const v = document.createElement('video');
       v.preload     = 'auto';
@@ -3761,7 +3879,7 @@
     }
 
     lbBody.querySelectorAll('video').forEach(hardDestroyVideo);
-    lbBody.querySelectorAll('.lb-pdf, .pdf-frame').forEach(n => n.remove());
+    lbBody.querySelectorAll('.lb-pdf, .pdf-frame, .lb-youtube, .youtube-frame').forEach(n => n.remove());
     lbBody.innerHTML = '';
     lbCap.textContent = '';
     lbCap.hidden = true;
@@ -4098,7 +4216,7 @@
       const label = it.filename || it.num;
       const b = el('button', 'thumb', label);
       b.type = 'button';
-      if (it.type === 'video') b.classList.add('is-video');
+      if (it.type === 'video' || it.type === 'youtube') b.classList.add('is-video');
       if (it.type === 'text')  b.classList.add('is-text');
       if (it.type === 'pdf')   b.classList.add('is-pdf');
       b.title = it.cap ? (label + ' — ' + it.cap) : label;
@@ -4195,6 +4313,9 @@
         if (k !== idx && it.type === 'pdf') {
           if (it._slideEl) clearPdfSlot(it._slideEl);
         }
+        if (k !== idx && it.type === 'youtube') {
+          if (it._slideEl) clearYouTubeSlot(it._slideEl);
+        }
       });
 
       const curItem = items[idx];
@@ -4218,6 +4339,19 @@
             }, 60);
           });
         });
+      }
+
+      if (curItem.type === 'youtube' && curItem._slideEl) {
+        if (!curItem._slideEl.querySelector('.youtube-frame')) {
+          clearYouTubeSlot(curItem._slideEl);
+          mountYouTubeInto(curItem._slideEl, curItem, {
+            wrapClass: 'youtube-frame',
+            linkClass: 'youtube-open-link',
+            linkText: '↗ 在 YouTube 開啟',
+            autoplay: true,
+            eager: true
+          });
+        }
       }
 
       if (curItem.type === 'pdf' && curItem._slideEl) {
@@ -4260,7 +4394,7 @@
       capBox.innerHTML = '';
 
       const nameTag = el('span', 'num', it.filename || it.num);
-      if (it.type === 'video') nameTag.classList.add('is-video');
+      if (it.type === 'video' || it.type === 'youtube') nameTag.classList.add('is-video');
       if (it.type === 'text')  nameTag.classList.add('is-text');
       if (it.type === 'pdf')   nameTag.classList.add('is-pdf');
       capBox.appendChild(nameTag);
@@ -4271,7 +4405,7 @@
       } else {
         capBox.classList.add('empty');
         capBox.appendChild(document.createTextNode(
-          it.type === 'video' ? '（影片，無說明）' :
+          (it.type === 'video' || it.type === 'youtube') ? '（影片，無說明）' :
           it.type === 'text'  ? '（純文字檔，無說明）' :
           it.type === 'pdf'   ? '（PDF 文件，無說明）' :
                                 '（無說明）'
@@ -4297,7 +4431,7 @@
       if (e.target && e.target.closest && e.target.closest('button')) return;
       if (e.target && e.target.closest && e.target.closest('iframe')) return;
       if (e.target && e.target.closest && e.target.closest('pre.text-content')) return;
-      if (e.target && e.target.closest && e.target.closest('.pdf-frame')) return;
+      if (e.target && e.target.closest && e.target.closest('.pdf-frame, .youtube-frame')) return;
       if (pointerOnMedia(e)) return;
 
       down = true;
@@ -4351,7 +4485,7 @@
         if (pointerOnMedia(e)) return;
         if (e.target && e.target.closest && e.target.closest('.video-error')) return;
         if (e.target && e.target.closest && e.target.closest('iframe')) return;
-        if (e.target && e.target.closest && e.target.closest('.pdf-open-link')) return;
+        if (e.target && e.target.closest && e.target.closest('.pdf-open-link, .youtube-open-link')) return;
         openLightbox(items[idx]);
       }
     }
