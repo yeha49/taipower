@@ -2528,15 +2528,16 @@
     };
 
     const wings = wingEls.map(function (elm, i) {
-      return {
-        el: elm,
-        side: i === 0 ? 1 : -1,
-        delay: i === 0 ? 0.85 : 1.45,
-        drift: i === 0 ? 17 : 21,
-        next: 0,
-        x: 0, y: 0, a: 0, w: 0, h: 0
-      };
-    });
+			return {
+				el: elm,
+				side: i === 0 ? 1 : -1,
+				delay: i === 0 ? 0.85 : 1.45,
+				drift: i === 0 ? 17 : 21,
+				next: 0,
+				x: 0, y: 0, a: 0, w: 0, h: 0,
+				startX: 0, startY: 0, startA: 0
+			};
+		});
 
     const history = [];
 
@@ -2748,17 +2749,24 @@
       while (history.length > 2 && history[0].t < clock - TRAIL_MAX) history.shift();
 
       for (let i = 0; i < wings.length; i++) {
-        const w = wings[i];
-        const sp = sampleHistory(clock - w.delay);
-        const wnx = -Math.sin(sp.a);
-        const wny = Math.cos(sp.a);
-        const drift = w.drift + Math.sin(clock * 1.4 + i * 2.3) * 5;
-        const wx = sp.x + wnx * w.side * drift;
-        const wy = sp.y + wny * w.side * drift;
-        const wa = sp.a + Math.sin(clock * 2.4 + i * 1.7) * 0.05;
-        w.x = wx; w.y = wy; w.a = wa;
-        place(w.el, wx, wy, wa, w.w, w.h);
-      }
+				const w = wings[i];
+				const sp = sampleHistory(clock - w.delay);
+				const wnx = -Math.sin(sp.a);
+				const wny = Math.cos(sp.a);
+				const drift = w.drift + Math.sin(clock * 1.4 + i * 2.3) * 5;
+				const targetX = sp.x + wnx * w.side * drift;
+				const targetY = sp.y + wny * w.side * drift;
+				const targetA = sp.a + Math.sin(clock * 2.4 + i * 1.7) * 0.05;
+
+				const blend = clamp(clock / 2.4, 0, 1);
+				const ease = blend * blend * (3 - 2 * blend);
+				const wx = w.startX + (targetX - w.startX) * ease;
+				const wy = w.startY + (targetY - w.startY) * ease;
+				const wa = angLerp(w.startA, targetA, ease);
+
+				w.x = wx; w.y = wy; w.a = wa;
+				place(w.el, wx, wy, wa, w.w, w.h);
+			}
 
       updateBolts(dt);
 
@@ -2774,19 +2782,59 @@
       rafId = requestAnimationFrame(frame);
     }
 
-    function resetState() {
-      const b = bounds();
-      falcon.x = b.w * rnd(0.28, 0.72);
-      falcon.y = b.h * rnd(0.22, 0.72);
-      falcon.a = rnd(0, Math.PI * 2);
-      falcon.vx = 0;
-      falcon.vy = 0;
-      falcon.trailW = -1;
-      pickTarget();
-      history.length = 0;
-      history.push({ t: clock, x: falcon.x, y: falcon.y, a: falcon.a });
-    }
+function resetState() {
+  const b = bounds();
+  const padX = Math.min(180, b.w * 0.18);
+  const padY = Math.min(140, b.h * 0.18);
+  const minDist = Math.min(b.w, b.h) * 0.22;
 
+  const pts = [];
+  function randPoint() {
+    for (let tries = 0; tries < 25; tries++) {
+      const x = rnd(padX, Math.max(padX + 40, b.w - padX));
+      const y = rnd(padY, Math.max(padY + 40, b.h - padY));
+      const ok = pts.every(p => Math.hypot(p.x - x, p.y - y) >= minDist);
+      if (ok || tries === 24) {
+        const pt = { x, y, a: rnd(0, Math.PI * 2) };
+        pts.push(pt);
+        return pt;
+      }
+    }
+  }
+
+  const fPt = randPoint();
+  falcon.x = fPt.x;
+  falcon.y = fPt.y;
+  falcon.a = fPt.a;
+  falcon.vx = 0;
+  falcon.vy = 0;
+  falcon.trailW = -1;
+  pickTarget();
+  place(falconEl, falcon.x, falcon.y, falcon.a, falcon.w, falcon.h);
+
+  // 預填過去 3.2 秒的虛擬軌跡，讓 X-wing 一開始就在不同位置且不會全擠在原點
+  history.length = 0;
+  const backSteps = 16;
+  for (let s = backSteps; s >= 0; s--) {
+    const dtBack = (s / backSteps) * TRAIL_MAX;
+    const backDist = dtBack * 260;
+    history.push({
+      t: -dtBack,
+      x: clamp(falcon.x - Math.cos(falcon.a) * backDist, 16, Math.max(17, b.w - 16)),
+      y: clamp(falcon.y - Math.sin(falcon.a) * backDist, 16, Math.max(17, b.h - 16)),
+      a: falcon.a
+    });
+  }
+
+  for (let i = 0; i < wings.length; i++) {
+    const w = wings[i];
+    const wPt = randPoint();
+    w.startX = w.x = wPt.x;
+    w.startY = w.y = wPt.y;
+    w.startA = w.a = wPt.a;
+    place(w.el, w.x, w.y, w.a, w.w, w.h);
+  }
+}
     function start() {
       if (running) return;
       clock = 0;
