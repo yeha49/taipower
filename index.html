@@ -1296,6 +1296,7 @@
   .thumb.is-video::before{ content:'▶'; margin-right:.5em; font-size:.72em; opacity:.75; }
   .thumb.is-text::before{ content:'¶'; margin-right:.5em; font-size:.86em; opacity:.75; }
   .thumb.is-pdf::before{ content:'▤'; margin-right:.5em; font-size:.86em; opacity:.75; }
+  .thumb.is-doc::before{ content:'W'; margin-right:.5em; font-size:.78em; font-weight:900; opacity:.85; }
 
   /* --------------------------------------------------------------- carousel */
   .carousel{
@@ -1490,6 +1491,7 @@
   .caption .num.is-video::before{ content:'▶'; font-size:.85em; }
   .caption .num.is-text::before{ content:'¶'; font-size:.95em; }
   .caption .num.is-pdf::before{ content:'▤'; font-size:.95em; }
+  .caption .num.is-doc::before{ content:'W'; font-size:.85em; font-weight:900; }
   .caption.empty{
     color:var(--muted);
     font-style:italic;
@@ -2080,7 +2082,7 @@
           <rect x="86" y="137" width="22" height="9" rx="2" fill="url(#falconShade)" stroke="#262e3a" stroke-width="1.5"/>
           <path d="M44 50 L82 64 M44 106 L82 92 M58 31 L86 58 M58 125 L86 98 M116 24 L106 58 M116 132 L106 98" stroke="#465263" stroke-width="1.4" opacity=".8"/>
           <circle cx="64" cy="78" r="14" fill="url(#falconShade)" stroke="#384352" stroke-width="1.5"/>
-          <circle cx="96" cy="78" r="19" fill="#cfd9e5" stroke="#394352" stroke-width="2"/>
+          <circle cx="96" cy="78" r="19" fill="#cfd9e5" stroke="#384352" stroke-width="2"/>
           <circle cx="96" cy="78" r="10" fill="#526073" stroke="#2c3542" stroke-width="1.5"/>
           <line x1="88" y1="74" x2="112" y2="74" stroke="#dce5f0" stroke-width="2"/>
           <line x1="88" y1="82" x2="112" y2="82" stroke="#dce5f0" stroke-width="2"/>
@@ -2904,6 +2906,7 @@ function resetState() {
   const IMAGE_EXTS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg', 'avif'];
   const VIDEO_EXTS_SET = new Set(['mp4', 'webm', 'mov', 'm4v', 'ogv', 'mkv']);
   const PDF_EXTS_SET   = new Set(['pdf']);
+  const DOC_EXTS_SET   = new Set(['doc', 'docx']);
 
   const TEXT_EXTS_SET = new Set([
     'txt', 'text', 'md', 'markdown', 'log', 'csv', 'tsv', 'json', 'xml',
@@ -2952,6 +2955,15 @@ function resetState() {
     s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^www\./i, '');
     if (s.length > 56) s = s.slice(0, 53) + '…';
     return s || String(url || '');
+  }
+
+  function officeEmbedUrl(url) {
+    try {
+      const abs = new URL(url, location.href).href;
+      return 'https://view.officeapps.live.com/op/embed.aspx?src=' + encodeURIComponent(abs);
+    } catch (_) {
+      return url;
+    }
   }
 
   function parseYouTubeUrl(url) {
@@ -3053,6 +3065,12 @@ function resetState() {
     if (PDF_EXTS_SET.has(ext)) {
       return {
         num: url, type: 'pdf', src: url, filename: label,
+        _external: true, _original: url, el: null
+      };
+    }
+    if (DOC_EXTS_SET.has(ext)) {
+      return {
+        num: url, type: 'doc', src: officeEmbedUrl(url), filename: label,
         _external: true, _original: url, el: null
       };
     }
@@ -3317,7 +3335,8 @@ function resetState() {
     if (IMAGE_EXTS.indexOf(ext) !== -1 ||
         VIDEO_EXTS_SET.has(ext) ||
         TEXT_EXTS_SET.has(ext) ||
-        PDF_EXTS_SET.has(ext)) {
+        PDF_EXTS_SET.has(ext) ||
+        DOC_EXTS_SET.has(ext)) {
       return { base: m[1], ext: ext };
     }
     return null;
@@ -3448,7 +3467,7 @@ function resetState() {
     a.href = item._original || item.src;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = '在新窗口打开';
+    a.textContent = '在新視窗開啟';
     actions.appendChild(a);
 
     overlay.appendChild(actions);
@@ -3559,6 +3578,13 @@ function resetState() {
       return { num: name, type: 'pdf', src: url, filename: name, el: null };
     }
 
+    if (DOC_EXTS_SET.has(known.ext)) {
+      return {
+        num: name, type: 'doc', src: officeEmbedUrl(url), filename: name,
+        _original: url, el: null
+      };
+    }
+
     const img = new Image();
     img.decoding = 'async';
     img.loading  = 'lazy';
@@ -3604,8 +3630,10 @@ function resetState() {
     node.classList.toggle('error', !!item._textError);
   }
 
+  
+
   /* =========================================================
-     7-2. PDF / YouTube / 外部文件掛載
+     7-2. PDF / DOC / YouTube / 外部文件掛載
      ========================================================= */
   function mountPdfInto(container, item, opts) {
     if (!container || !item) return;
@@ -3616,7 +3644,7 @@ function resetState() {
 
     const iframe = document.createElement('iframe');
     iframe.src = item.src;
-    iframe.title = item.filename || item.num || 'PDF';
+    iframe.title = item.filename || item.num || '文件';
     iframe.setAttribute('loading', opts.eager ? 'eager' : 'lazy');
     iframe.setAttribute('referrerpolicy', 'no-referrer');
     iframe.setAttribute('allow', 'fullscreen');
@@ -3627,7 +3655,7 @@ function resetState() {
     openLink.target = '_blank';
     openLink.rel = 'noopener';
     openLink.className = opts.linkClass || 'pdf-open-link';
-    openLink.textContent = opts.linkText || '↗ 在新視窗開啟 PDF';
+    openLink.textContent = opts.linkText || (item.type === 'doc' ? '↗ 在新視窗開啟 / 下載文件' : '↗ 在新視窗開啟');
     wrap.appendChild(openLink);
 
     container.appendChild(wrap);
@@ -3830,7 +3858,7 @@ function resetState() {
         a.href = item._original || item.src;
         a.target = '_blank';
         a.rel = 'noopener';
-        a.textContent = '在新窗口打开视频';
+        a.textContent = '在新視窗開啟影片';
         wrap.appendChild(a);
         lbBody.innerHTML = '';
         lbBody.appendChild(wrap);
@@ -3874,11 +3902,11 @@ function resetState() {
         v.addEventListener('loadeddata', tryPlay, { once: true });
         v.addEventListener('canplay', tryPlay, { once: true });
       }
-    } else if (item.type === 'pdf') {
+    } else if (item.type === 'pdf' || item.type === 'doc') {
       mountPdfInto(lbBody, item, {
         wrapClass: 'lb-pdf',
         linkClass: 'lb-pdf-open',
-        linkText: '↗ 在新視窗開啟 PDF',
+        linkText: item.type === 'doc' ? '↗ 在新視窗開啟 / 下載文件' : '↗ 在新視窗開啟',
         eager: true
       });
       lbTools.hidden = true;
@@ -4267,6 +4295,7 @@ function resetState() {
       if (it.type === 'video' || it.type === 'youtube') b.classList.add('is-video');
       if (it.type === 'text')  b.classList.add('is-text');
       if (it.type === 'pdf')   b.classList.add('is-pdf');
+      if (it.type === 'doc')   b.classList.add('is-doc');
       b.title = it.cap ? (label + ' — ' + it.cap) : label;
       b.setAttribute('aria-label', '跳到 ' + label);
       b.addEventListener('click', () => goTo(i));
@@ -4358,7 +4387,7 @@ function resetState() {
           if (it._slideEl) clearVideoSlot(it._slideEl);
           it.el = null;
         }
-        if (k !== idx && it.type === 'pdf') {
+        if (k !== idx && (it.type === 'pdf' || it.type === 'doc')) {
           if (it._slideEl) clearPdfSlot(it._slideEl);
         }
         if (k !== idx && it.type === 'youtube') {
@@ -4402,13 +4431,13 @@ function resetState() {
         }
       }
 
-      if (curItem.type === 'pdf' && curItem._slideEl) {
+      if ((curItem.type === 'pdf' || curItem.type === 'doc') && curItem._slideEl) {
         if (!curItem._slideEl.querySelector('.pdf-frame')) {
           clearPdfSlot(curItem._slideEl);
           mountPdfInto(curItem._slideEl, curItem, {
             wrapClass: 'pdf-frame',
             linkClass: 'pdf-open-link',
-            linkText: '↗ 在新視窗開啟 PDF',
+            linkText: curItem.type === 'doc' ? '↗ 在新視窗開啟 / 下載文件' : '↗ 在新視窗開啟',
             eager: true
           });
         }
@@ -4445,6 +4474,7 @@ function resetState() {
       if (it.type === 'video' || it.type === 'youtube') nameTag.classList.add('is-video');
       if (it.type === 'text')  nameTag.classList.add('is-text');
       if (it.type === 'pdf')   nameTag.classList.add('is-pdf');
+      if (it.type === 'doc')   nameTag.classList.add('is-doc');
       capBox.appendChild(nameTag);
 
       if (it.cap) {
@@ -4456,6 +4486,7 @@ function resetState() {
           (it.type === 'video' || it.type === 'youtube') ? '（影片，無說明）' :
           it.type === 'text'  ? '（純文字檔，無說明）' :
           it.type === 'pdf'   ? '（PDF 文件，無說明）' :
+          it.type === 'doc'   ? '（Word 文件，無說明）' :
                                 '（無說明）'
         ));
       }
@@ -4714,7 +4745,7 @@ function resetState() {
     if (hasEntries && !hasItems) {
       const block = el('div', 'block');
       const p = el('p', 'hint');
-      p.appendChild(document.createTextNode('content.txt 裡的檔名都找不到對應的圖片 / 影片 / PDF / 文字檔。'));
+      p.appendChild(document.createTextNode('content.txt 裡的檔名都找不到對應的圖片 / 影片 / PDF / Word / 文字檔。'));
       if (missing.length) {
         p.appendChild(document.createElement('br'));
         p.appendChild(document.createTextNode('缺少：' + missing.join('、')));
@@ -4735,7 +4766,7 @@ function resetState() {
         p.appendChild(document.createTextNode('此目錄沒有子目錄，也沒有內容。'));
         p.appendChild(document.createElement('br'));
         p.appendChild(document.createTextNode(
-          '可建立 dir.txt（列出子目錄）或 content.txt（列出圖片 / 影片 / PDF / 文字檔）。'
+          '可建立 dir.txt（列出子目錄）或 content.txt（列出圖片 / 影片 / PDF / Word / 文字檔）。'
         ));
       }
       view.appendChild(p);
